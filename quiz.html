@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Esportivo</title>
+  <style>
+    body {
+      background: #e6f0f8;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      color: #4a4a8a;
+      margin-top: 30px;
+      font-size: 2em;
+    }
+    .quiz-container {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      padding: 30px;
+      max-width: 400px;
+      width: 95vw;
+      margin: 30px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .question-info {
+      font-size: 1.1em;
+      margin-bottom: 10px;
+      color: #666;
+    }
+    .question {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      color: #222;
+      text-align: center;
+    }
+    .options {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .option-btn {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #4a4a8a;
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .option-btn:hover, .option-btn:focus {
+      background: #333366;
+    }
+    .joker-btn {
+      background: #ff9f1c;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    .joker-btn:disabled {
+      background: #fff3d6;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+    .score, .timer {
+      margin: 10px 0;
+      font-size: 1.1em;
+      color: #4a4a8a;
+      font-weight: bold;
+    }
+    .end-message {
+      font-size: 1.2em;
+      color: #444;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    .restart-btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 10px;
+      background: #4a4a8a;
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 10px;
+    }
+    .restart-btn:hover {
+      background: #333366;
+    }
+  </style>
+</head>
+<body>
+  <h1>Quiz Esportivo 🏆</h1>
+  <div class="quiz-container" id="quiz">
+    <!-- O jogo será inserido aqui via JS -->
+  </div>
+  <script>
+    // Perguntas do quiz
+    const questions = [
+      // Futebol
+      {
+        category: "Futebol",
+        question: "Qual país venceu a Copa do Mundo FIFA de 2002?",
+        options: ["Alemanha", "Brasil", "Argentina", "França"],
+        answer: 1
+      },
+      {
+        category: "Futebol",
+        question: "Quantos jogadores há em cada time de futebol em campo?",
+        options: ["9", "10", "11", "12"],
+        answer: 2
+      },
+      // Basquete
+      {
+        category: "Basquete",
+        question: "Quantos pontos vale uma cesta de três no basquete?",
+        options: ["1", "2", "3", "4"],
+        answer: 2
+      },
+      {
+        category: "Basquete",
+        question: "Qual é o nome da liga profissional dos EUA?",
+        options: ["CBF", "FIFA", "NBA", "NFL"],
+        answer: 2
+      },
+      // Beisebol
+      {
+        category: "Beisebol",
+        question: "Quantos bases há em um campo de beisebol?",
+        options: ["3", "4", "5", "6"],
+        answer: 1
+      },
+      {
+        category: "Beisebol",
+        question: "Como se chama o jogador que arremessa a bola?",
+        options: ["Batedor", "Pitcher", "Catcher", "Corredor"],
+        answer: 1
+      },
+      // Vôlei
+      {
+        category: "Vôlei",
+        question: "Quantos jogadores por time tem no vôlei?",
+        options: ["4", "5", "6", "7"],
+        answer: 2
+      },
+      {
+        category: "Vôlei",
+        question: "Qual é a altura oficial da rede no vôlei masculino?",
+        options: ["2,24m", "2,43m", "2,53m", "2,65m"],
+        answer: 1
+      },
+      // Tênis
+      {
+        category: "Tênis",
+        question: "Como se chama o ponto que decide o game quando empatado em 40-40?",
+        options: ["Match point", "Break point", "Set point", "Vantagem"],
+        answer: 3
+      },
+      {
+        category: "Tênis",
+        question: "Quantos Grand Slams existem no circuito de tênis?",
+        options: ["2", "3", "4", "5"],
+        answer: 2
+      },
+      // Futebol Americano
+      {
+        category: "Futebol Americano",
+        question: "Quantos jogadores há em cada time de futebol americano em campo?",
+        options: ["9", "10", "11", "12"],
+        answer: 2
+      },
+      {
+        category: "Futebol Americano",
+        question: "Como se chama o jogador que lança a bola?",
+        options: ["Quarterback", "Wide receiver", "Linebacker", "Running back"],
+        answer: 0
+      },
+      // Geral
+      {
+        category: "Geral",
+        question: "Qual desses esportes NÃO utiliza uma bola?",
+        options: ["Tênis", "Beisebol", "Natação", "Vôlei"],
+        answer: 2
+      },
+      {
+        category: "Geral",
+        question: "Qual atleta é conhecido como 'Rei do Futebol'?",
+        options: ["Pelé", "Maradona", "Cristiano Ronaldo", "Messi"],
+        answer: 0
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let timer = null;
+    let timeLeft = 10;
+    let jokerUsed = false;
+
+    // Embaralha perguntas
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    shuffle(questions);
+
+    function showQuestion() {
+      const q = questions[current];
+      const quiz = document.getElementById('quiz');
+      quiz.innerHTML = `
+        <div class="question-info">Categoria: <b>${q.category}</b></div>
+        <div class="score">Pontos: ${score}</div>
+        <div class="timer">Tempo: <span id="time">${timeLeft}</span>s</div>
+        <div class="question">${q.question}</div>
+        <div class="options">
+          ${q.options.map((opt, idx) => 
+            `<button class="option-btn" onclick="selectOption(${idx})">${opt}</button>`
+          ).join('')}
+        </div>
+        <button class="joker-btn" onclick="useJoker()" ${jokerUsed ? "disabled" : ""}>🔎 Coringa (Elimina 2 opções)</button>
+      `;
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = 10;
+      document.getElementById('time').textContent = timeLeft;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('time').textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          handleAnswer(-1); // tempo esgotado
+        }
+      }, 1000);
+    }
+
+    window.selectOption = function(idx) {
+      clearInterval(timer);
+      handleAnswer(idx);
+    };
+
+    function handleAnswer(idx) {
+      const q = questions[current];
+      let isCorrect = idx === q.answer;
+      let message = '';
+      if (idx === -1) {
+        score -= 2;
+        message = "Tempo esgotado! Você perdeu 2 pontos.";
+      } else if (isCorrect) {
+        score += 5;
+        message = "Você acertou! +5 pontos.";
+      } else {
+        score -= 2;
+        message = "Você errou! -2 pontos.";
+      }
+
+      // Próxima pergunta ou fim
+      const quiz = document.getElementById('quiz');
+      quiz.innerHTML = `
+        <div class="score">Pontos: ${score}</div>
+        <div class="end-message">${message}</div>
+        <button class="restart-btn" onclick="nextQuestion()">Próxima Pergunta</button>
+      `;
+    }
+
+    window.nextQuestion = function() {
+      current++;
+      jokerUsed = false;
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showEnd();
+      }
+    };
+
+    function showEnd() {
+      const quiz = document.getElementById('quiz');
+      quiz.innerHTML = `
+        <div class="score">Pontuação final: ${score}</div>
+        <div class="end-message">Fim do jogo! Obrigado por jogar.</div>
+        <button class="restart-btn" onclick="restartQuiz()">Jogar Novamente</button>
+      `;
+    }
+
+    window.restartQuiz = function() {
+      shuffle(questions);
+      current = 0;
+      score = 0;
+      jokerUsed = false;
+      showQuestion();
+    };
+
+    window.useJoker = function() {
+      if (jokerUsed) return;
+      jokerUsed = true;
+      const q = questions[current];
+      const correct = q.answer;
+      let wrongs = [];
+      q.options.forEach((_, idx) => {
+        if (idx !== correct) wrongs.push(idx);
+      });
+      shuffle(wrongs);
+      // Remove 2 erradas
+      wrongs = wrongs.slice(0,2);
+
+      document.querySelectorAll('.option-btn').forEach((btn, idx) => {
+        if (wrongs.includes(idx)) {
+          btn.disabled = true;
+          btn.style.opacity = 0.5;
+        }
+      });
+      document.querySelector('.joker-btn').disabled = true;
+    };
+
+    // Inicia o quiz
+    showQuestion();
+  </script>
+</body>
+</html>
